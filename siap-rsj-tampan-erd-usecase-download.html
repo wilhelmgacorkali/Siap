@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dokumentasi ERD, Use Case & Titik Koordinat - SIAP RSJ Tampan</title>
+  
+  <!-- Leaflet CSS for Map -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  
+  <!-- Mermaid.js for Diagrams -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+
+  <style>
+    :root {
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --secondary: #059669;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --dark: #0f172a;
+      --surface: #ffffff;
+      --bg: #f8fafc;
+      --border: #e2e8f0;
+      --text: #1e293b;
+      --text-muted: #64748b;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 24px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .doc-header {
+      background: linear-gradient(135deg, #0a0f1d 0%, #1e293b 60%, #0369a1 100%);
+      color: #ffffff;
+      padding: 32px;
+      border-radius: 16px;
+      margin-bottom: 24px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+      position: relative;
+    }
+    .header-badge {
+      display: inline-block;
+      background: #0284c7;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 12px;
+    }
+    .doc-header h1 {
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: -0.3px;
+      margin-bottom: 6px;
+    }
+    .doc-header p {
+      color: #cbd5e1;
+      font-size: 14px;
+      max-width: 780px;
+    }
+
+    /* Action Bar (Download & Print) */
+    .action-bar {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 20px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+    }
+    .btn-primary {
+      background: #10b981;
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: #059669; }
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.15);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+    .btn-secondary:hover { background: rgba(255, 255, 255, 0.25); }
+    .btn-outline {
+      background: #ffffff;
+      color: var(--primary);
+      border: 1.5px solid var(--primary);
+    }
+    .btn-outline:hover {
+      background: #f0f9ff;
+    }
+
+    /* Content Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1.5px solid var(--border);
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .card-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--dark);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-subtitle {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Diagram Wrapper */
+    .diagram-wrapper {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      overflow-x: auto;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    .mermaid {
+      display: inline-block;
+      text-align: left;
+    }
+
+    /* Tables */
+    .table-responsive {
+      overflow-x: auto;
+      margin-top: 12px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      text-align: left;
+    }
+    th {
+      background: #f1f5f9;
+      color: var(--dark);
+      font-weight: 800;
+      padding: 10px 14px;
+      border-bottom: 2px solid var(--border);
+    }
+    td {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    tr:hover td {
+      background: #f8fafc;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .badge-pk { background: #fee2e2; color: #dc2626; }
+    .badge-fk { background: #e0f2fe; color: #0284c7; }
+    .badge-success { background: #dcfce7; color: #16a34a; }
+
+    /* Coordinate Box */
+    .coord-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .coord-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .coord-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .coord-value {
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--dark);
+      margin-top: 4px;
+      font-family: monospace;
+    }
+    .coord-sub {
+      font-size: 12px;
+      color: var(--primary);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    /* Map container */
+    #tilokMap {
+      width: 100%;
+      height: 320px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    /* Print Styles */
+    @media print {
+      body { padding: 0; background: #fff; }
+      .action-bar, .no-print { display: none !important; }
+      .card { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; }
+      .doc-header { background: #0f172a !important; color: #fff !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- Header -->
+    <header class="doc-header">
+      <span class="header-badge">Arsitektur & Spesifikasi SIMRS</span>
+      <h1>SIAP RSJ Tampan — ERD, Use Case & Titik Koordinat Tilok</h1>
+      <p>
+        Dokumentasi resmi basis data, alur fungsional sistem presensi, dan spesifikasi titik lokasi geofencing presensi biometrik untuk Rumah Sakit Jiwa Tampan Provinsi Riau.
+      </p>
+
+      <div class="action-bar no-print">
+        <button class="btn btn-primary" onclick="window.print()">
+          🖨️ Cetak / Simpan sebagai PDF
+        </button>
+        <button class="btn btn-secondary" onclick="exportDiagram('erd-svg', 'ERD_SIAP_RSJ_TAMPAN.svg')">
+          ⬇️ Download File ERD (SVG)
+        </button>
+        <button class="btn btn-secondary" onclick="exportDiagram('usecase-svg', 'USECASE_SIAP_RSJ_TAMPAN.svg')">
+          ⬇️ Download File Use Case (SVG)
+        </button>
+        <button class="btn btn-secondary" onclick="downloadMarkdown()">
+          📄 Download Dokumen Lengkap (Markdown)
+        </button>
+      </div>
+    </header>
+
+    <!-- SECTION 1: TITIK KOORDINAT TILOK GEOFENCING -->
+    <section class="card" id="koordinat">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">📍 1. Titik Koordinat Resmi Tilok Geofencing RSJ Tampan</h2>
+          <p class="card-subtitle">Titik acuan validasi presensi absensi berbasis GPS & Geofence</p>
+        </div>
+        <span class="badge badge-success">Status: Aktif & Tervalidasi</span>
+      </div>
+
+      <div class="coord-grid">
+        <div class="coord-box">
+          <div class="coord-label">Latitude (Lintang)</div>
+          <div class="coord-value">0.465791</div>
+          <div class="coord-sub">0°27'56.8" N (Derajat Menit Detik)</div>
+        </div>
+        <div class="coord-box">
+          <div class="coord-label">Longitude (Bujur)</div>
+          <div class="coord-value">101.381957</div>
+          <div class="coord-sub">101°22'55.0" E (Derajat Menit Detik)</div>
+        </div>
+        <div class="coord-box">
+          <div class="coord-label">Radius Geofencing Sah</div>
+          <div class="coord-value">200 Meter</div>
+          <div class="coord-sub">Zona Valid Presensi Normal RSJ</div>
+        </div>
+        <div class="coord-box">
+          <div class="coord-label">Zona Waktu Operasional</div>
+          <div class="coord-value">WIB (UTC+7)</div>
+          <div class="coord-sub">Sinkronisasi Jam Server SIMRS</div>
+        </div>
+      </div>
+
+      <div style="background: #f1f5f9; padding: 14px; border-radius: 10px; margin-bottom: 16px;">
+        <p style="font-size: 13.5px; line-height: 1.6;">
+          🏢 <strong>Nama Fasilitas:</strong> Rumah Sakit Jiwa Tampan Provinsi Riau<br>
+          📮 <strong>Alamat Lengkap:</strong> Jl. HR. Soebrantas Km. 12.5, Panam, Kel. Simpang Baru, Kec. Bina Widya (Tampan), Kota Pekanbaru, Riau 28293<br>
+          🛡️ <strong>Ketentuan Geofencing:</strong> Pegawai yang berada di dalam radius <strong>≤ 200 meter</strong> dapat melakukan Presensi Reguler dan Dording secara sah. Pegawai di luar radius diarahkan menggunakan menu <strong>Presensi Luar Tilok (PDT)</strong> dengan verifikasi surat tugas dan foto bukti.
+        </p>
+      </div>
+
+      <!-- Live Interactive Map Leaflet -->
+      <div id="tilokMap"></div>
+    </section>
+
+    <!-- SECTION 2: ERD (ENTITY RELATIONSHIP DIAGRAM) -->
+    <section class="card" id="erd">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">🗄️ 2. Entity Relationship Diagram (ERD) SIAP RSJ Tampan</h2>
+          <p class="card-subtitle">Struktur entitas tabel basis data relasional sistem presensi dan kepegawaian</p>
+        </div>
+        <button class="btn btn-outline no-print" onclick="exportDiagram('erd-svg', 'ERD_SIAP_RSJ_TAMPAN.svg')">
+          ⬇️ Simpan Diagram ERD
+        </button>
+      </div>
+
+      <div class="diagram-wrapper" id="erd-svg">
+        <pre class="mermaid">
+erDiagram
+    PEGAWAI ||--o{ PRESENSI : "melakukan"
+    PEGAWAI ||--o{ PRESENSI_PDT : "mengajukan"
+    PEGAWAI ||--o{ JADWAL_DINAS : "memiliki"
+    PEGAWAI ||--o{ JADWAL_DORDING : "memiliki"
+    PEGAWAI }o--|| UNIT_KERJA : "bernaung di"
+    PRESENSI }o--|| SHIFT : "mengacu pada"
+    PRESENSI }o--|| TITIK_LOKASI : "terverifikasi di"
+    PRESENSI ||--o| FOTO_BIOMETRIK : "dilengkapi"
+    PRESENSI_PDT ||--o| FOTO_BIOMETRIK : "dilengkapi"
+    PRESENSI_PDT }o--|| TITIK_LOKASI : "di luar radius"
+    SHIFT ||--|| KONFIGURASI_JAM : "memiliki aturan"
+
+    PEGAWAI {
+        string nip PK "NIP Pegawai (Unique)"
+        string nama "Nama Lengkap dan Gelar"
+        string role "Jabatan Struktural / Fungsional"
+        string roleType "pegawai, katim, admin, superadmin"
+        string badge "Label Tugas (Ners, Dokter, Admin)"
+        string unit "Instalasi Penugasan"
+        string status "Aktif / Nonaktif"
+    }
+
+    UNIT_KERJA {
+        string kode_unit PK "Kode Instalasi"
+        string nama_unit "Nama Unit (Rawat Inap, IGD Jiwa, NAPZA)"
+        string kepala_instalasi "NIP Ka. Instalasi"
+    }
+
+    SHIFT {
+        string kode_shift PK "P, S, M, D, C, L"
+        string nama_shift "Pagi, Sore, Malam, Dording, Cuti, Libur"
+        string jam_masuk "07:00 / 13:00 / 20:30"
+        string jam_pulang "16:00 / 21:00 / 07:30"
+        string warna "Kode Warna Label"
+    }
+
+    KONFIGURASI_JAM {
+        string kode_shift PK, FK
+        string batas_masuk "07:00 WIB"
+        string batas_pulang "16:00 WIB"
+        int toleransi_menit "15 Menit"
+    }
+
+    TITIK_LOKASI {
+        string kode_tilok PK "TILOK-RSJT-01"
+        float latitude "0.465791"
+        float longitude "101.381957"
+        int radius_meter "200"
+        string nama_fasilitas "RS Jiwa Tampan"
+    }
+
+    PRESENSI {
+        string id_presensi PK "UUID / Auto Increment"
+        string nip FK "NIP Pegawai"
+        date tanggal "YYYY-MM-DD"
+        string jenis_presensi "sekarang / dording"
+        time jam_masuk "Waktu Scan Masuk"
+        time jam_pulang "Waktu Scan Pulang"
+        float jarak_meter "Jarak dari Pusat RSJ"
+        string status "Hadir, Terlambat, Selesai"
+        string kode_status "SWM (Tepat), TL (Terlambat)"
+    }
+
+    PRESENSI_PDT {
+        string id_pdt PK "PDT-001"
+        string nip FK "NIP Pegawai"
+        date tanggal "Tanggal Dinas"
+        time jam_pengajuan "Waktu Submit"
+        string lokasi_tujuan "Instansi Tujuan Dinas"
+        string surat_tugas "Nomor Surat Tugas (ST)"
+        string alasan "Diklat, Rujukan, dll"
+        string status_approval "Pending, Disetujui, Ditolak"
+        string approved_by "NIP Pejabat Penyetuju"
+    }
+
+    FOTO_BIOMETRIK {
+        string id_foto PK "UUID"
+        string id_presensi FK "Relasi Transaksi"
+        string foto_url "Base64 / Cloud Storage"
+        string tipe_absen "masuk / pulang"
+        string watermark_info "Waktu, GPS, User"
+    }
+        </pre>
+      </div>
+
+      <!-- Kamus Data Singkat -->
+      <h3 style="font-size: 15px; font-weight: 800; margin-top: 20px; margin-bottom: 8px;">📋 Kamus Tabel Basis Data Utama</h3>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Entitas / Tabel</th>
+              <th>Primary Key</th>
+              <th>Foreign Key</th>
+              <th>Deskripsi Fungsi</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>PEGAWAI</strong></td>
+              <td><span class="badge badge-pk">nip</span></td>
+              <td>-</td>
+              <td>Menyimpan data master identitas pegawai medis dan non-medis RSJ Tampan.</td>
+            </tr>
+            <tr>
+              <td><strong>PRESENSI</strong></td>
+              <td><span class="badge badge-pk">id_presensi</span></td>
+              <td><span class="badge badge-fk">nip</span>, <span class="badge badge-fk">kode_tilok</span></td>
+              <td>Merekam transaksi harian absensi masuk & pulang reguler maupun dinas sambung (dording).</td>
+            </tr>
+            <tr>
+              <td><strong>PRESENSI_PDT</strong></td>
+              <td><span class="badge badge-pk">id_pdt</span></td>
+              <td><span class="badge badge-fk">nip</span></td>
+              <td>Mencatat pengajuan absensi dinas luar tilok beserta berkas surat tugas & alur approval.</td>
+            </tr>
+            <tr>
+              <td><strong>TITIK_LOKASI</strong></td>
+              <td><span class="badge badge-pk">kode_tilok</span></td>
+              <td>-</td>
+              <td>Menyimpan koordinat geofencing valid (Lat: 0.465791, Long: 101.381957, Radius: 200m).</td>
+            </tr>
+            <tr>
+              <td><strong>SHIFT</strong></td>
+              <td><span class="badge badge-pk">kode_shift</span></td>
+              <td>-</td>
+              <td>Daftar master shift kerja rumah sakit (P: Pagi, S: Sore, M: Malam, D: Dording, C: Cuti, L: Libur).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECTION 3: USE CASE DIAGRAM & SPESIFIKASI -->
+    <section class="card" id="usecase">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">👥 3. Use Case Diagram SIAP RSJ Tampan</h2>
+          <p class="card-subtitle">Interaksi antar 4 Aktor utama dan 8 fitur fungsional sistem</p>
+        </div>
+        <button class="btn btn-outline no-print" onclick="exportDiagram('usecase-svg', 'USECASE_SIAP_RSJ_TAMPAN.svg')">
+          ⬇️ Simpan Diagram Use Case
+        </button>
+      </div>
+
+      <div class="diagram-wrapper" id="usecase-svg">
+        <pre class="mermaid">
+flowchart LR
+    subgraph Aktor ["Aktor Pengguna"]
+        P["Pegawai / Perawat / Dokter"]
+        K["Kepala Instalasi / Katim"]
+        A["Admin Kepegawaian"]
+        S["Super Admin SIMRS"]
+    end
+
+    subgraph SIAP ["Sistem Informasi & Absensi Pegawai (SIAP RSJ Tampan)"]
+        UC1(["UC-01: Presensi Reguler (Masuk & Pulang)"])
+        UC2(["UC-02: Presensi Dording (Shift 2)"])
+        UC3(["UC-03: Pengajuan Presensi Luar Tilok (PDT)"])
+        UC4(["UC-04: Lihat Jadwal Dinas & Kalender Roster"])
+        UC5(["UC-05: Verifikasi & Approval PDT"])
+        UC6(["UC-06: Penetapan Jadwal Dinas Unit (Roster)"])
+        UC7(["UC-07: Kelola Master Data Pegawai"])
+        UC8(["UC-08: Konfigurasi Tilok Geofence & Jam Kerja"])
+        UC9(["UC-09: Rekap & Audit Log Kehadiran"])
+    end
+
+    %% Relasi Pegawai
+    P --> UC1
+    P --> UC2
+    P --> UC3
+    P --> UC4
+    P --> UC9
+
+    %% Relasi Kepala Instalasi
+    K --> UC4
+    K --> UC5
+    K --> UC6
+    K --> UC9
+
+    %% Relasi Admin Kepegawaian
+    A --> UC5
+    A --> UC7
+    A --> UC9
+
+    %% Relasi Super Admin
+    S --> UC5
+    S --> UC6
+    S --> UC7
+    S --> UC8
+    S --> UC9
+        </pre>
+      </div>
+
+      <!-- Tabel Rincian Aktor dan Hak Akses Use Case -->
+      <h3 style="font-size: 15px; font-weight: 800; margin-top: 20px; margin-bottom: 8px;">🎯 Spesifikasi Hak Akses & Peran Aktor</h3>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Kode</th>
+              <th>Nama Use Case</th>
+              <th>Aktor Terkait</th>
+              <th>Deskripsi Alur Singkat</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>UC-01</strong></td>
+              <td>Presensi Reguler (Masuk/Pulang)</td>
+              <td>Pegawai</td>
+              <td>Pegawai melakukan scan biometrik di area valid RSJ Tampan (radius ≤ 200m) pada shift reguler.</td>
+            </tr>
+            <tr>
+              <td><strong>UC-02</strong></td>
+              <td>Presensi Dording (Shift 2)</td>
+              <td>Pegawai</td>
+              <td>Pegawai melakukan presensi dinas sambung setelah shift pertama terselesaikan.</td>
+            </tr>
+            <tr>
+              <td><strong>UC-03</strong></td>
+              <td>Pengajuan Presensi Luar Tilok (PDT)</td>
+              <td>Pegawai</td>
+              <td>Mengajukan bukti kehadiran dinas luar dengan melampirkan surat tugas dan foto kamera ber-watermark.</td>
+            </tr>
+            <tr>
+              <td><strong>UC-04</strong></td>
+              <td>Lihat Jadwal Dinas Pegawai</td>
+              <td>Pegawai, Ka. Instalasi</td>
+              <td>Melihat kalender roster 7 kolom, rincian shift, dan status dording bulanan.</td>
+            </tr>
+            <tr>
+              <td><strong>UC-05</strong></td>
+              <td>Verifikasi & Approval Berkas PDT</td>
+              <td>Ka. Instalasi, Admin, Super Admin</td>
+              <td>Memeriksa validitas pengajuan PDT pegawai dan memberikan persetujuan resmi (Approve / Reject).</td>
+            </tr>
+            <tr>
+              <td><strong>UC-06</strong></td>
+              <td>Penetapan Jadwal Dinas Unit</td>
+              <td>Ka. Instalasi, Super Admin</td>
+              <td>Mengatur distribusi shift staf (Pagi, Sore, Malam, Dording, Libur, Cuti) dengan mode kuas shift.</td>
+            </tr>
+            <tr>
+              <td><strong>UC-07</strong></td>
+              <td>Kelola Master Data Pegawai</td>
+              <td>Admin Kepegawaian, Super Admin</td>
+              <td>Tambah, ubah, nonaktifkan akun pegawai, serta pengaturan role jabatan di SIMRS.</td>
+            </tr>
+            <tr>
+              <td><strong>UC-08</strong></td>
+              <td>Konfigurasi Tilok Geofence & Jam</td>
+              <td>Super Admin SIMRS</td>
+              <td>Mengatur titik latitude/longitude pusat RSJ, radius meter geofence, dan jam kerja shift.</td>
+            </tr>
+            <tr>
+              <td><strong>UC-09</strong></td>
+              <td>Rekap & Audit Log Presensi</td>
+              <td>Semua Aktor (sesuai hak)</td>
+              <td>Melihat riwayat kehadiran harian/bulanan dan ekspor laporan ke format Excel & PDF.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer style="text-align: center; padding: 24px 0; color: var(--text-muted); font-size: 12.5px; border-top: 1px solid var(--border);">
+      © 2026 SIAP • Sistem Informasi & Absensi Pegawai RS Jiwa Tampan Provinsi Riau<br>
+      Dokumentasi Resmi Arsitektur Basis Data & Spesifikasi Sistem
+    </footer>
+  </div>
+
+  <!-- Leaflet Map JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <script>
+    // Initialize Mermaid
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'neutral',
+      fontFamily: '-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif'
+    });
+
+    // Initialize Leaflet Map centered on RSJ Tampan
+    document.addEventListener('DOMContentLoaded', () => {
+      const lat = 0.465791;
+      const lng = 101.381957;
+      const radius = 200;
+
+      const map = L.map('tilokMap').setView([lat, lng], 16);
+
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap | RS Jiwa Tampan Pekanbaru'
+      }).addTo(map);
+
+      // Circle Radius Geofence 200m
+      L.circle([lat, lng], {
+        color: '#0284c7',
+        fillColor: '#38bdf8',
+        fillOpacity: 0.25,
+        radius: radius,
+        weight: 2
+      }).addTo(map);
+
+      // Marker Tilok Pusat
+      const marker = L.marker([lat, lng]).addTo(map);
+      marker.bindPopup(`
+        <strong>RS Jiwa Tampan Pekanbaru</strong><br>
+        Pusat Titik Lokasi Presensi (Tilok)<br>
+        Lat: ${lat}, Long: ${lng}<br>
+        Radius Sah: ${radius} Meter
+      `).openPopup();
+    });
+
+    // Export SVG Function
+    function exportDiagram(containerId, filename) {
+      const container = document.getElementById(containerId);
+      const svg = container.querySelector('svg');
+      if (!svg) {
+        alert('Diagram sedang dimuat, silakan coba sesaat lagi.');
+        return;
+      }
+      const svgData = new XMLSerializer().serializeToString(svg);
+      const blob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    // Download Markdown File
+    function downloadMarkdown() {
+      const mdContent = `# DOKUMENTASI ERD, USE CASE & KOORDINAT TILOK — SIAP RSJ TAMPAN
+
+## 1. Titik Koordinat Tilok Geofencing
+- **Fasilitas:** RS Jiwa Tampan Provinsi Riau
+- **Alamat:** Jl. HR. Soebrantas Km. 12.5, Panam, Kel. Simpang Baru, Kec. Bina Widya (Tampan), Pekanbaru, Riau 28293
+- **Latitude (Lintang):** 0.465791 (0°27'56.8" N)
+- **Longitude (Bujur):** 101.381957 (101°22'55.0" E)
+- **Radius Geofence:** 200 Meter
+- **Zona Waktu:** WIB (UTC+7)
+
+---
+
+## 2. Entity Relationship Diagram (ERD)
+\`\`\`mermaid
+erDiagram
+    PEGAWAI ||--o{ PRESENSI : "melakukan"
+    PEGAWAI ||--o{ PRESENSI_PDT : "mengajukan"
+    PEGAWAI ||--o{ JADWAL_DINAS : "memiliki"
+    PEGAWAI }o--|| UNIT_KERJA : "bernaung di"
+    PRESENSI }o--|| SHIFT : "mengacu pada"
+    PRESENSI }o--|| TITIK_LOKASI : "terverifikasi di"
+    PRESENSI_PDT }o--|| TITIK_LOKASI : "di luar radius"
+\`\`\`
+
+---
+
+## 3. Use Case Diagram
+\`\`\`mermaid
+flowchart LR
+    Pegawai --> UC1(Presensi Reguler)
+    Pegawai --> UC2(Presensi Dording)
+    Pegawai --> UC3(Presensi PDT)
+    Ka_Instalasi --> UC4(Approval PDT)
+    Ka_Instalasi --> UC5(Atur Jadwal Roster)
+    Super_Admin --> UC6(Master Pegawai)
+    Super_Admin --> UC7(Konfigurasi Geofence)
+\`\`\`
+`;
+      const blob = new Blob([mdContent], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'DOKUMENTASI_ERD_USECASE_KOORDINAT_RSJTAMPAN.md';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+  </script>
+</body>
+</html>
