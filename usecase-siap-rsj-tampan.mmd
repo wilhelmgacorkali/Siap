@@ -1,0 +1,39 @@
+flowchart LR
+    Pegawai(["Pegawai (Perawat / Dokter)"])
+    Katim(["Kepala Instalasi / Katim"])
+    Admin(["Admin Kepegawaian"])
+    SuperAdmin(["Super Admin SIMRS"])
+
+    subgraph SIAP ["Sistem SIAP RSJ Tampan (Web & Android)"]
+        UC1(["UC-01: Login & Token JWT"])
+        UC2(["UC-02: Presensi Reguler (Geofence 200m + Face Biometrik)"])
+        UC3(["UC-03: Presensi Dording (Dinas Sambung)"])
+        UC4(["UC-04: Pengajuan Presensi Di Luar Tilok (PDT)"])
+        UC5(["UC-05: Lihat Jadwal Dinas & Skor Kehadiran"])
+        UC6(["UC-06: Approval Pengajuan PDT"])
+        UC7(["UC-07: Atur Roster Jadwal Dinas & Dording"])
+        UC8(["UC-08: Kelola Master Pegawai"])
+        UC9(["UC-09: Konfigurasi Titik Lokasi & Batas Jam Shift"])
+        UC10(["UC-10: Rekap Absensi & Audit Log"])
+    end
+
+    Pegawai --> UC1
+    Pegawai --> UC2
+    Pegawai --> UC3
+    Pegawai --> UC4
+    Pegawai --> UC5
+
+    Katim --> UC1
+    Katim --> UC6
+    Katim --> UC7
+
+    Admin --> UC1
+    Admin --> UC6
+    Admin --> UC8
+    Admin --> UC10
+
+    SuperAdmin --> UC1
+    SuperAdmin --> UC7
+    SuperAdmin --> UC8
+    SuperAdmin --> UC9
+    SuperAdmin --> UC10
